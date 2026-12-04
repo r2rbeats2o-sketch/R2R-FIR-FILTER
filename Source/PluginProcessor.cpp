@@ -21,6 +21,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout R2RFIRFilterAudioProcessor::
     std::vector<std::unique_ptr<RangedAudioParameter>> p;
     p.push_back(std::make_unique<AudioParameterChoice>("TYPE", "Filter Type",
         StringArray { "Low Pass", "High Pass", "Band Pass" }, 0));
+    p.push_back(std::make_unique<AudioParameterFloat>("INGAIN", "Input Gain",
+        NormalisableRange<float>(-18.0f, 18.0f, 0.01f), 0.0f, "dB"));
     p.push_back(std::make_unique<AudioParameterFloat>("LOW", "Low Cut",
         NormalisableRange<float>(20.0f, 20000.0f, 1.0f, 0.25f), 1200.0f, "Hz"));
     p.push_back(std::make_unique<AudioParameterFloat>("HIGH", "High Cut",
@@ -154,16 +156,17 @@ void R2RFIRFilterAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, 
     }
 
     const float wet = parameters.getRawParameterValue("MIX")->load() * 0.01f;
-    const float gain = juce::Decibels::decibelsToGain(parameters.getRawParameterValue("GAIN")->load());
+    const float inputGain = juce::Decibels::decibelsToGain(parameters.getRawParameterValue("INGAIN")->load());
+    const float outputGain = juce::Decibels::decibelsToGain(parameters.getRawParameterValue("GAIN")->load());
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         auto* data = buffer.getWritePointer(ch);
         const int stateChannel = juce::jmin(ch, 1);
         for (int i = 0; i < buffer.getNumSamples(); ++i)
         {
-            const float dry = data[i];
+            const float dry = data[i] * inputGain;
             const float filtered = processSample(stateChannel, dry);
-            data[i] = ((dry * (1.0f - wet)) + (filtered * wet)) * gain;
+            data[i] = ((dry * (1.0f - wet)) + (filtered * wet)) * outputGain;
         }
     }
 }
