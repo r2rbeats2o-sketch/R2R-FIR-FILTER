@@ -22,6 +22,8 @@ juce_add_plugin(R2RFIRFilter
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Fx EQ)
 
+juce_generate_juce_header(R2RFIRFilter)
+
 target_sources(R2RFIRFilter PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp)
