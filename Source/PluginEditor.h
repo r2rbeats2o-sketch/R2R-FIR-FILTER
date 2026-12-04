@@ -12,12 +12,15 @@ public:
 private:
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ComboAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
+
     R2RFIRFilterAudioProcessor& audioProcessor;
     juce::ComboBox typeBox, qualityBox;
-    juce::Slider lowSlider, highSlider, mixSlider, gainSlider;
+    juce::Slider inputGainSlider, lowSlider, highSlider, mixSlider, outputGainSlider;
     juce::Label titleLabel, subtitleLabel;
+    juce::Label inputGainLabel, lowLabel, highLabel, mixLabel, outputGainLabel;
     std::unique_ptr<ComboAttachment> typeAttachment, qualityAttachment;
-    std::unique_ptr<SliderAttachment> lowAttachment, highAttachment, mixAttachment, gainAttachment;
-    void styleSlider(juce::Slider&, const juce::String&);
+    std::unique_ptr<SliderAttachment> inputGainAttachment, lowAttachment, highAttachment, mixAttachment, outputGainAttachment;
+
+    void styleSlider(juce::Slider&, juce::Label&, const juce::String&, const juce::String&);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(R2RFIRFilterAudioProcessorEditor)
 };
